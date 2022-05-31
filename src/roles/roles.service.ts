@@ -15,15 +15,17 @@ export class RolesService {
   }
 
   async findAll() {
-    return await this.roleRepository.find();
+    return await this.roleRepository.find({
+      relations: ['permissions'],
+    });
   }
 
   async findOne(id: number) {
     return await this.roleRepository.findOne(id);
   }
 
-  async findRole(name: string) {
-    return await this.roleRepository.findOneByName(name);
+  async findRole(name: string, permissions = false) {
+    return await this.roleRepository.findOneByName(name, permissions);
   }
 
   async update(id: number, updateRoleDto: UpdateRoleDto) {
@@ -32,5 +34,17 @@ export class RolesService {
 
   async remove(id: number) {
     return await this.roleRepository.delete(id);
+  }
+
+  async save(role: any) {
+    return await this.roleRepository.save(role);
+  }
+
+  async getMany(ids: number[]) {
+    return await this.roleRepository.findByIds(ids);
+  }
+
+  async getManyByNames(names: number[]) {
+    return await this.roleRepository.getManyByNames(names);
   }
 }

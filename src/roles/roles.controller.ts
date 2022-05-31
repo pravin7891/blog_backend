@@ -38,9 +38,7 @@ export class RolesController {
   async findAll(@Res() res: Response) {
     try {
       const resp = await this.rolesService.findAll();
-      return res
-        .status(HttpStatus.CREATED)
-        .json(responses.successWithData(resp));
+      return res.status(HttpStatus.OK).json(responses.successWithData(resp));
     } catch (error) {
       console.error(error);
       return res

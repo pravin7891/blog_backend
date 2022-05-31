@@ -47,7 +47,10 @@ export class UsersService {
   }
 
   async findOne(id: number) {
-    return this.userRepository.findOne({ where: { id: id } });
+    return this.userRepository.findOne({
+      where: { id: id },
+      relations: ['roles'],
+    });
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {

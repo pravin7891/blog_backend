@@ -17,6 +17,9 @@ export class PermissionsService {
   async findAll() {
     return await this.permissionRepository.find();
   }
+  async findPermission(name) {
+    return await this.permissionRepository.findPermission(name);
+  }
 
   async findOne(id: number) {
     return await this.permissionRepository.findOne(id);
@@ -28,5 +31,9 @@ export class PermissionsService {
 
   async remove(id: number) {
     return await this.permissionRepository.delete(id);
+  }
+
+  async save(permission: any) {
+    return await this.permissionRepository.save(permission);
   }
 }

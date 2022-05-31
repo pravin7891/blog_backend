@@ -23,8 +23,8 @@ export class AuthService {
     const resp = await this.comparePassword(pass, user.password);
     console.log('Valida: ', user, resp);
     if (user && resp) {
-      //const { password, ...result } = user;
-      return true;
+      const { password, ...result } = user;
+      return result;
     }
     return false;
   }
@@ -38,7 +38,9 @@ export class AuthService {
   async comparePassword(password, hashed) {
     return await comparePassword(password, hashed);
   }
-
+  async find(id: number) {
+    return await this.loginhistoriesService.find(id);
+  }
   async login(user: any) {
     const payload = { username: user.username, sub: user.userId };
     return {
@@ -62,9 +64,9 @@ export class AuthService {
         isActive: true,
       });
       const payload = {
+        userid: user.id,
         name: user.name,
         email: user.email,
-        isAdmin: user.id == 1 ? true : false,
         loginHistory: loginHistory.id,
         roles: user.roles.map(({ name }) => name),
       };

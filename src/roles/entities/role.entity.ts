@@ -27,17 +27,16 @@ export class Role {
   @UpdateDateColumn({ select: false })
   updatedAt: Date;
 
-  constructor(partial: Partial<Role>) {
-    Object.assign(this, partial);
-  }
-
-  @ManyToMany(() => Permission, {
+  @ManyToMany(() => Permission, (permission) => permission.roles, {
     cascade: true,
   })
   @JoinTable()
   permissions: Permission[];
 
   @ManyToMany(() => User, (user) => user.roles)
-  @JoinTable()
   users: Role[];
+
+  constructor(partial: Partial<Role>) {
+    Object.assign(this, partial);
+  }
 }

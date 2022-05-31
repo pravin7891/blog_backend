@@ -10,6 +10,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { response, Response } from 'express';
+import { PermissionsService } from 'src/permissions/permissions.service';
 import { UsersService } from 'src/users/users.service';
 
 import { RolesService } from '../roles/roles.service';
@@ -21,8 +22,15 @@ export class RbacController {
   constructor(
     private roleService: RolesService,
     private userService: UsersService,
+    private permissionService: PermissionsService,
   ) {}
 
+  /**
+   * Assign Roles to Users
+   * @param assignRoleDto
+   * @param res
+   * @returns
+   */
   @Post('assignroles')
   async assignRole(@Body() assignRoleDto: AssignRoleDto, @Res() res: Response) {
     try {
@@ -41,6 +49,41 @@ export class RbacController {
       }
       user.roles = [role];
       await this.userService.save(user);
+      return res.status(HttpStatus.OK).json(responses.successWithNoData());
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+
+  /**
+   * Assign Permissions
+   * @param body
+   * @param res
+   * @returns
+   */
+  @Post('assignpermissions')
+  async assignPermissionsToRoles(@Body() body, @Res() res: Response) {
+    try {
+      console.log('body', body);
+      for (const rbacObj of body.permissions) {
+        const role = await this.roleService.findRole(rbacObj.role, true);
+        if (!role) {
+          continue;
+        }
+        console.log('role: ', role);
+        for (const perm of rbacObj.permissions) {
+          const permission = await this.permissionService.findPermission(perm);
+          if (!permission) {
+            continue;
+          }
+          role.permissions.push(permission);
+        }
+        console.log('role.permissions: ', role.permissions.length);
+        await this.roleService.save(role);
+      }
       return res.status(HttpStatus.OK).json(responses.successWithNoData());
     } catch (error) {
       console.error(error);

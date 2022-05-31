@@ -1,9 +1,11 @@
+import { Role } from 'src/roles/entities/role.entity';
 import {
   Entity,
   Column,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   CreateDateColumn,
+  ManyToMany,
 } from 'typeorm';
 
 @Entity('rbac_permissions')
@@ -22,4 +24,7 @@ export class Permission {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @ManyToMany(() => Role)
+  roles: Role[];
 }

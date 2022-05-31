@@ -14,6 +14,10 @@ export class LoginhistoriesService {
     return await this.loginhistoriesRepository.save(loginhistoryDto);
   }
 
+  async find(id: number) {
+    return await this.loginhistoriesRepository.findOne(id);
+  }
+
   /**
    * Delete existing login sessions, if multi login is disabled
    */

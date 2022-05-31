@@ -11,7 +11,6 @@ import {
   HttpStatus,
   Query,
   UseGuards,
-  Req,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { UsersService } from './users.service';
@@ -19,11 +18,15 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as responses from '../utils/response.config';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RbacService } from 'src/rbac/rbac.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private rbacService: RbacService,
+  ) {}
 
   @Post()
   async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
@@ -42,9 +45,19 @@ export class UsersController {
   }
 
   @Get()
-  async findAll(@Query() query, @Res() res: Response) {
+  async findAll(@Query() query, @Request() req, @Res() res: Response) {
     try {
-      console.log('Qparams: ', query);
+      const isP = await this.rbacService.checkAccess(
+        'manage:users',
+        req.user.roles,
+      );
+      if (!isP) {
+        console.log('ACCESS DENIED');
+        return res
+          .status(HttpStatus.UNAUTHORIZED)
+          .json(responses.errorUnAuthorized());
+      }
+
       if (!query.page) {
         query.page = 1; //default page number is 1, if not provided
       }
@@ -70,6 +83,12 @@ export class UsersController {
     }
   }
 
+  /**
+   * Get User profile
+   * @param req
+   * @param res
+   * @returns
+   */
   @Get('profile')
   async profile(@Request() req, @Res() res: Response) {
     try {
