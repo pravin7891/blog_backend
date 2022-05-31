@@ -1,0 +1,55 @@
+import { EntityRepository, Repository } from 'typeorm';
+import { User } from './entities/user.entity';
+@EntityRepository(User)
+export class UserRepository extends Repository<User> {
+  async findOneByEmail(email: string) {
+    return this.findOne({ where: { email } });
+  }
+
+  /**
+   * get User by email with Hidden columsn also
+   * @param email string
+   * @param ts boolean
+   * @returns
+   */
+  async findUser(email: string, ts = false) {
+    const qb = this.createQueryBuilder('user')
+      .select('user')
+      .addSelect('user.password')
+      .leftJoinAndSelect('user.roles', 'roles');
+    qb.addSelect('user.createdAt');
+    qb.addSelect('user.createdAt');
+    qb.where('user.email = :email', { email }).orWhere('user.id = :email', {
+      email,
+    });
+    return await qb.getOne();
+  }
+  /**
+   * Get Count of USers with privided filters
+   * @param filters
+   * @returns
+   */
+  async getPaginatedCount(filters: any) {
+    const qb = this.createQueryBuilder('user');
+    qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
+      'user.email = :str',
+      { str: `%${filters.s}%` },
+    );
+    return await qb.getCount();
+  }
+
+  /**
+   * Generate query for pagination with privided filters
+   * @param filters
+   */
+  async getPaginationResults(filters, relations = ['roles']) {
+    const qb = this.createQueryBuilder('user');
+    qb.leftJoinAndSelect('user.roles', 'role');
+    qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
+      'user.email = :str',
+      { str: `%${filters.s}%` },
+    );
+    qb.offset(filters.offset).limit(filters.perPage);
+    return await qb.getMany();
+  }
+}

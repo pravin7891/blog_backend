@@ -1,0 +1,76 @@
+import { Injectable } from '@nestjs/common';
+import { LoginDto } from './dto/login.dto';
+import { comparePassword, getJWTToken } from '../utils';
+import { User } from 'src/users/entities/user.entity';
+import { UsersService } from '../users/users.service';
+import { JwtService } from '@nestjs/jwt';
+import { LoginhistoriesService } from './loginhistories.service';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private userService: UsersService,
+    private jwtService: JwtService,
+    private loginhistoriesService: LoginhistoriesService,
+  ) {}
+
+  async findUser(email: string) {
+    return await this.userService.findUser(email);
+  }
+
+  async validateUser(email: string, pass: string): Promise<any> {
+    const user = await this.userService.findUser(email);
+    const resp = await this.comparePassword(pass, user.password);
+    console.log('Valida: ', user, resp);
+    if (user && resp) {
+      //const { password, ...result } = user;
+      return true;
+    }
+    return false;
+  }
+  /**
+   *
+   * @param password
+   * @param hashed
+   * @returns boolean
+   *
+   */
+  async comparePassword(password, hashed) {
+    return await comparePassword(password, hashed);
+  }
+
+  async login(user: any) {
+    const payload = { username: user.username, sub: user.userId };
+    return {
+      access_token: this.jwtService.sign(payload),
+    };
+  }
+  /**
+   * login User with DTO
+   */
+  async loginUser(loginDto: LoginDto, user: User) {
+    try {
+      if (process.env.MULTILOGINS) {
+        await this.loginhistoriesService.deleteCurrentLoginSessions(user.id);
+      }
+      const loginHistory = await this.loginhistoriesService.create({
+        userid: user.id,
+        device_type: 'Web',
+        device_os: loginDto.device_os ?? 'Unknown',
+        user_agent: loginDto.user_agent ?? 'Mozilla',
+        user_ip: loginDto.user_ip ?? '',
+        isActive: true,
+      });
+      const payload = {
+        name: user.name,
+        email: user.email,
+        isAdmin: user.id == 1 ? true : false,
+        loginHistory: loginHistory.id,
+        roles: user.roles.map(({ name }) => name),
+      };
+      await this.userService.update(user.id, { lastLoggedAt: new Date() });
+      return getJWTToken(payload);
+    } finally {
+    }
+  }
+}
