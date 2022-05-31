@@ -19,6 +19,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import * as responses from '../utils/response.config';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RbacService } from 'src/rbac/rbac.service';
+import { PermissionsGuard } from 'src/rbac/permissions.guard';
+import { Permissions } from 'src/rbac/permissions.decorator';
 
 @UseGuards(JwtAuthGuard)
 @Controller('users')
@@ -45,18 +47,19 @@ export class UsersController {
   }
 
   @Get()
+  @Permissions('manage:users')
   async findAll(@Query() query, @Request() req, @Res() res: Response) {
     try {
-      const isP = await this.rbacService.checkAccess(
-        'manage:users',
-        req.user.roles,
-      );
-      if (!isP) {
-        console.log('ACCESS DENIED');
-        return res
-          .status(HttpStatus.UNAUTHORIZED)
-          .json(responses.errorUnAuthorized());
-      }
+      // const isP = await this.rbacService.checkAccess(
+      //   'manage:users',
+      //   req.user.roles,
+      // );
+      // if (!isP) {
+      //   console.log('ACCESS DENIED');
+      //   return res
+      //     .status(HttpStatus.UNAUTHORIZED)
+      //     .json(responses.errorUnAuthorized());
+      // }
 
       if (!query.page) {
         query.page = 1; //default page number is 1, if not provided
@@ -89,7 +92,9 @@ export class UsersController {
    * @param res
    * @returns
    */
+  @UseGuards(PermissionsGuard)
   @Get('profile')
+  @Permissions('manage:users')
   async profile(@Request() req, @Res() res: Response) {
     try {
       console.log('get Profile');

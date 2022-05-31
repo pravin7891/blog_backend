@@ -4,6 +4,7 @@ import {
   MiddlewareConsumer,
   forwardRef,
 } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
@@ -13,6 +14,7 @@ import { LoggerMiddleware } from 'src/middlewares/logger.middleware';
 import { AdminMiddleware } from 'src/middlewares/admin.middleware';
 import { AuthModule } from 'src/auth/auth.module';
 import { RbacModule } from 'src/rbac/rbac.module';
+import { PermissionsGuard } from 'src/rbac/permissions.guard';
 
 @Module({
   imports: [
@@ -26,6 +28,6 @@ import { RbacModule } from 'src/rbac/rbac.module';
 })
 export class UsersModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware, AdminMiddleware).forRoutes('users');
+    consumer.apply(LoggerMiddleware).forRoutes('users');
   }
 }
