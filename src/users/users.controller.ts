@@ -21,13 +21,16 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RbacService } from 'src/rbac/rbac.service';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
 import { Permissions } from 'src/rbac/permissions.decorator';
-
+import { UpdatePasswordDto } from './dto/update-password.dto';
+import { comparePassword } from 'src/utils';
+import { UpdateUserProfileDto } from './dto/update-profile.dto';
+import { NotificationsService } from 'src/notifications/notifications.service';
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private rbacService: RbacService,
+    private notificationService: NotificationsService,
   ) {}
 
   @Post()
@@ -98,9 +101,9 @@ export class UsersController {
   async profile(@Request() req, @Res() res: Response) {
     try {
       console.log('get Profile');
-      return res
-        .status(HttpStatus.OK)
-        .json(responses.successWithData(req.user));
+      const profile = await this.usersService.getProfile(req.user.userid); // params accept email or id
+
+      return res.status(HttpStatus.OK).json(responses.successWithData(profile));
     } catch (error) {
       console.error(error);
       return res
@@ -127,15 +130,6 @@ export class UsersController {
     }
   }
 
-  @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @Body() updateUserDto: UpdateUserDto,
-    @Res() res: Response,
-  ) {
-    return this.usersService.update(+id, updateUserDto);
-  }
-
   @Delete(':id')
   async remove(@Param('id') id: number, @Res() res: Response) {
     try {
@@ -147,5 +141,93 @@ export class UsersController {
         .status(HttpStatus.INTERNAL_SERVER_ERROR)
         .json(responses.errorInternalServer());
     }
+  }
+
+  /**
+   * Update user password
+   * @param updatePasswordDto
+   * @param req
+   * @param res
+   * @returns
+   */
+  @Post('update-password')
+  async updatePassword(
+    @Body() updatePasswordDto: UpdatePasswordDto,
+    @Request() req,
+    @Res() res: Response,
+  ) {
+    try {
+      const user = await this.usersService.findUser(req.user.email);
+      const idP = await comparePassword(
+        updatePasswordDto.oldPassword,
+        user.password,
+      );
+      if (!idP) {
+        return res
+          .status(HttpStatus.UNPROCESSABLE_ENTITY)
+          .json(responses.errorWithUnProcessable('password does not match'));
+      }
+
+      user.password = updatePasswordDto.newPassword;
+      await this.usersService.save(user);
+
+      //send email notification to user
+      await this.notificationService.sendMail(
+        user.email,
+        'User Password Update Successful!',
+        'password-update',
+        { ...user },
+      );
+      return res.status(HttpStatus.OK).json(responses.successWithNoData());
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+
+  /**
+   * Update user password
+   * @param updatePasswordDto
+   * @param req
+   * @param res
+   * @returns
+   */
+  @Patch('profile')
+  async updateProfile(
+    @Body() updateUserProfileDto: UpdateUserProfileDto,
+    @Request() req,
+    @Res() res: Response,
+  ) {
+    try {
+      console.log('Inside updateprofile', req.user);
+      const { user } = req;
+      const id = user.userid;
+      delete user.userid;
+      delete user.loginHistory;
+
+      const userUpdated = await this.usersService.update(id, {
+        ...updateUserProfileDto,
+      });
+      //const userUpdated = await this.usersService.findOne(id);
+      return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithNoData('Profile updated successfully'));
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @Res() res: Response,
+  ) {
+    return this.usersService.update(+id, updateUserDto);
   }
 }

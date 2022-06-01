@@ -16,12 +16,9 @@ export const successWithData = (
   };
 };
 
-export const successWithNoData = (
-  status = HttpStatus.OK,
-  message = `Operation is Successfull`,
-) => {
+export const successWithNoData = (message = `Operation is Successfull`) => {
   return {
-    status: status,
+    status: HttpStatus.OK,
     message,
   };
 };

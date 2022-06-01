@@ -25,6 +25,25 @@ export class UserRepository extends Repository<User> {
     return await qb.getOne();
   }
   /**
+   * get User by email with Hidden columsn also
+   * @param email string
+   * @param ts boolean
+   * @returns
+   */
+  async getProfile(email: any) {
+    const qb = this.createQueryBuilder('user')
+      .select('user')
+      .leftJoinAndSelect('user.roles', 'roles');
+    qb.addSelect('user.createdAt');
+    qb.addSelect('user.updatedAt');
+    if (typeof email == 'string') {
+      qb.where('user.email = :email', { email });
+    } else {
+      qb.where('user.id = :email', { email });
+    }
+    return await qb.getOne();
+  }
+  /**
    * Get Count of USers with privided filters
    * @param filters
    * @returns

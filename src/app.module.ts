@@ -10,6 +10,7 @@ import { AuthModule } from './auth/auth.module';
 import { RbacModule } from './rbac/rbac.module';
 import { RolesModule } from './roles/roles.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { PermissionsModule } from './permissions/permissions.module';
     RbacModule,
     RolesModule,
     PermissionsModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

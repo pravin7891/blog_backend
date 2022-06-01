@@ -15,7 +15,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    console.log('validate jwt guard', payload.id);
+    console.log('validate jwt guard', payload.userid);
     const lh = await this.authService.find(payload['loginHistory']);
     if (lh.isActive !== true) {
       throw new UnauthorizedException();

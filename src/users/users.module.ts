@@ -15,12 +15,14 @@ import { AdminMiddleware } from 'src/middlewares/admin.middleware';
 import { AuthModule } from 'src/auth/auth.module';
 import { RbacModule } from 'src/rbac/rbac.module';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
+import { NotificationsModule } from 'src/notifications/notifications.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([UserRepository]),
     forwardRef(() => AuthModule),
     forwardRef(() => RbacModule),
+    NotificationsModule,
   ],
   controllers: [UsersController],
   providers: [UsersService, UserSubscriber],

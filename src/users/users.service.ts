@@ -4,6 +4,7 @@ import { UserRepository } from './users.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
+import { NotificationsService } from 'src/notifications/notifications.service';
 
 @Injectable()
 export class UsersService {
@@ -28,6 +29,9 @@ export class UsersService {
     return await this.userRepository.findUser(email);
   }
 
+  async getProfile(email: any) {
+    return await this.userRepository.getProfile(email);
+  }
   /**
    * get count for applied filters
    * @param filters
