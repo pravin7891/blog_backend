@@ -6,12 +6,13 @@ import {
   HttpStatus,
   forwardRef,
   Inject,
+  UseGuards,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import * as responses from '../utils/response.config';
-// import { LocalAuthGuard } from './local-auth.guard';
+import { BasicAuthGuard } from './basic-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -20,7 +21,7 @@ export class AuthController {
     private readonly authService: AuthService,
   ) {}
 
-  // @UseGuards(LocalAuthGuard)
+  @UseGuards(BasicAuthGuard)
   @Post('login')
   async login(@Body() loginDto: LoginDto, @Res() res: Response) {
     try {

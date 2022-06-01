@@ -4,7 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { LoginhistoryRepository } from './loginhistories.repository';
-import { LocalStrategy } from './local.strategy';
+import { BasicAuthStrategy } from './basic.strategy';
 import { UsersModule } from 'src/users/users.module';
 import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
@@ -22,7 +22,12 @@ import { JwtStrategy } from './jwt.strategy';
     forwardRef(() => UsersModule),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy, LoginhistoriesService],
+  providers: [
+    AuthService,
+    BasicAuthStrategy,
+    JwtStrategy,
+    LoginhistoriesService,
+  ],
   exports: [AuthService],
 })
 export class AuthModule {}

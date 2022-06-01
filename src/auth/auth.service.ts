@@ -18,15 +18,27 @@ export class AuthService {
     return await this.userService.findUser(email);
   }
 
-  async validateUser(email: string, pass: string): Promise<any> {
-    const user = await this.userService.findUser(email);
-    const resp = await this.comparePassword(pass, user.password);
-    console.log('Valida: ', user, resp);
-    if (user && resp) {
-      const { password, ...result } = user;
-      return result;
+  validateUser(username: string, password: string): any {
+    // const user = await this.userService.findUser(email);
+    // const resp = await this.comparePassword(pass, user.password);
+    const isValid = this.validateUsernamePassword(username, password);
+    console.log('BASic auth isValid: ', isValid);
+    if (isValid) {
+      return true;
     }
     return false;
+  }
+  /**
+   * Valiate usernmae and password for Basic authentication
+   * @param username
+   * @param password
+   * @returns boolean
+   */
+  validateUsernamePassword(username, password) {
+    return (
+      username === process.env.BASIC_USERNAME &&
+      password == process.env.BASIC_PASSWORD
+    );
   }
   /**
    *
