@@ -12,9 +12,9 @@ export class PermissionsGuard implements CanActivate {
       context.getHandler(),
     );
     console.log('permissions:', permissions);
-    // if (!permissions) {
-    //   return true;
-    // }
+    if (!permissions) {
+      return true;
+    }
     const request = context.switchToHttp().getRequest();
     const user = request.user;
     // console.log('From Permission Guard: ', request.user); working

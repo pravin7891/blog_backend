@@ -29,7 +29,19 @@ export class RbacService {
   }
 
   async checkIfPermission(per, availablePermsList = []) {
-    return availablePermsList.includes(per);
+    const permsList = availablePermsList.map((element) =>
+      element.toLowerCase(),
+    );
+
+    const match = permsList.includes(per);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const [action, entity] = per.split(':');
+    console.log('Permission Check: ', action, entity);
+    if (match === true) return true;
+
+    //Check if Manage Permission on entity
+    const matchAll = permsList.includes(`manage:${entity}`);
+    return matchAll; // return true if found, else return false
   }
 
   /**

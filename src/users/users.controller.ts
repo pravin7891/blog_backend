@@ -25,7 +25,7 @@ import { UpdatePasswordDto } from './dto/update-password.dto';
 import { comparePassword } from 'src/utils';
 import { UpdateUserProfileDto } from './dto/update-profile.dto';
 import { NotificationsService } from 'src/notifications/notifications.service';
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('users')
 export class UsersController {
   constructor(
@@ -34,6 +34,7 @@ export class UsersController {
   ) {}
 
   @Post()
+  @Permissions('create:users')
   async create(@Body() createUserDto: CreateUserDto, @Res() res: Response) {
     try {
       const user = await this.usersService.create(createUserDto);
@@ -49,6 +50,13 @@ export class UsersController {
     }
   }
 
+  /**
+   * Get All USers list with all details -
+   * @param query
+   * @param req
+   * @param res
+   * @returns
+   */
   @Get()
   @Permissions('manage:users')
   async findAll(@Query() query, @Request() req, @Res() res: Response) {
@@ -95,9 +103,7 @@ export class UsersController {
    * @param res
    * @returns
    */
-  @UseGuards(PermissionsGuard)
   @Get('profile')
-  @Permissions('manage:users')
   async profile(@Request() req, @Res() res: Response) {
     try {
       console.log('get Profile');
@@ -113,6 +119,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @Permissions('manage:users')
   async findOne(@Param('id') id: number, @Res() res: Response) {
     try {
       const user = await this.usersService.findOne(id);
@@ -131,6 +138,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @Permissions('manage:users')
   async remove(@Param('id') id: number, @Res() res: Response) {
     try {
       await this.usersService.remove(id);
@@ -223,6 +231,7 @@ export class UsersController {
   }
 
   @Patch(':id')
+  @Permissions('manage:users')
   async update(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
