@@ -7,6 +7,8 @@ import { JwtService } from '@nestjs/jwt';
 import { LoginhistoriesService } from './loginhistories.service';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import config from '../config';
+import { UpdateUserDto } from 'src/users/dto/update-user.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 @Injectable()
 export class AuthService {
   constructor(
@@ -55,6 +57,7 @@ export class AuthService {
   async find(id: number) {
     return await this.loginhistoriesService.find(id);
   }
+
   async login(user: any) {
     const payload = { username: user.username, sub: user.userId };
     return {
@@ -105,5 +108,26 @@ export class AuthService {
       templateData,
     );
     return;
+  }
+
+  async verifyVerificationCode(code, update = false) {
+    return await this.userService.verifyVerificationCode(code, update);
+  }
+
+  /**
+   * reset password
+   */
+  async resetPassword(resetPasswordDto: ResetPasswordDto) {
+    const { isValid, user } = await this.verifyVerificationCode(
+      resetPasswordDto.token,
+    );
+    if (!isValid) return false;
+
+    await this.userService.update(user.id, {
+      password: resetPasswordDto.password,
+      verification_code: null,
+      verification_code_expiry: null,
+    });
+    return true;
   }
 }

@@ -7,6 +7,7 @@ import {
   forwardRef,
   Inject,
   UseGuards,
+  Param,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
@@ -14,6 +15,7 @@ import { LoginDto } from './dto/login.dto';
 import * as responses from '../utils/response.config';
 import { BasicAuthGuard } from './basic-auth.guard';
 import { SendResetPasswordLinkDto } from './dto/send-reset-password-link.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -86,6 +88,69 @@ export class AuthController {
       return res
         .status(HttpStatus.OK)
         .json(responses.successWithNoData('Link sent successfully.'));
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+
+  /**
+   * Verify Reset password Link
+   */
+  @Post('verifyResetPasswordLink')
+  async verifyResetPasswordLink(@Body() body, @Res() res: Response) {
+    try {
+      const { token } = body;
+      if (!token) {
+        return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            responses.errorWithValidation(
+              'Unable to process with provided data',
+            ),
+          );
+      }
+      const isValid = await this.authService.verifyVerificationCode(token);
+      if (!isValid) {
+        return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(responses.errorWithValidation('unable to verify token'));
+      }
+      return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithNoData('User verified successfully.'));
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+  /**
+   * Verify Reset password Link
+   */
+  @Post('resetPassword')
+  async resetPassword(
+    @Body() resetPasswordDto: ResetPasswordDto,
+    @Res() res: Response,
+  ) {
+    try {
+      const isOk = await this.authService.resetPassword(resetPasswordDto);
+
+      if (!isOk) {
+        return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            responses.errorWithValidation(
+              'Unable to process reset password request',
+            ),
+          );
+      }
+      return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithNoData('Password reset successful.'));
     } catch (error) {
       console.error(error);
       return res

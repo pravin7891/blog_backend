@@ -5,7 +5,9 @@ export class UserRepository extends Repository<User> {
   async findOneByEmail(email: string) {
     return this.findOne({ where: { email } });
   }
-
+  async findOneByVerificationCode(code: string) {
+    return this.findOne({ where: { verification_code: code } });
+  }
   /**
    * get User by email with Hidden columsn also
    * @param email string
@@ -50,10 +52,13 @@ export class UserRepository extends Repository<User> {
    */
   async getPaginatedCount(filters: any) {
     const qb = this.createQueryBuilder('user');
-    qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
-      'user.email = :str',
-      { str: `%${filters.s}%` },
-    );
+    if (filters.s) {
+      qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
+        'user.email = :str',
+        { str: `%${filters.s}%` },
+      );
+    }
+    //console.log(qb.getSql());
     return await qb.getCount();
   }
 
@@ -64,11 +69,14 @@ export class UserRepository extends Repository<User> {
   async getPaginationResults(filters, relations = ['roles']) {
     const qb = this.createQueryBuilder('user');
     qb.leftJoinAndSelect('user.roles', 'role');
-    qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
-      'user.email = :str',
-      { str: `%${filters.s}%` },
-    );
+    if (filters.s) {
+      qb.where('user.name LIKE :str', { str: `%${filters.s}%` }).orWhere(
+        'user.email = :str',
+        { str: `%${filters.s}%` },
+      );
+    }
     qb.offset(filters.offset).limit(filters.perPage);
+    //console.log(qb.getSql());
     return await qb.getMany();
   }
 }

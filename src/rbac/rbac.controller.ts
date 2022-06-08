@@ -81,7 +81,7 @@ export class RbacController {
           }
           role.permissions.push(permission);
         }
-        console.log('role.permissions: ', role.permissions.length);
+        //console.log('role.permissions: ', role.permissions.length);
         await this.roleService.save(role);
       }
       return res.status(HttpStatus.OK).json(responses.successWithNoData());

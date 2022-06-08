@@ -78,6 +78,7 @@ export class UsersController {
       if (!query.perPage) {
         query.perPage = 2; //default per page is 10, if not provided
       }
+      console.log('called!: ');
       const filteredCount = await this.usersService.getCount(query);
       const totalPages = Math.ceil(filteredCount / query.perPage);
       if (query.page > totalPages) {
@@ -88,7 +89,7 @@ export class UsersController {
       const users = await this.usersService.getPaginatedList(query);
       return res
         .status(HttpStatus.OK)
-        .json(responses.successWithPagination(users, totalPages, query.page));
+        .json(responses.successWithPagination(users, totalPages, query.page, query.perPage));
     } catch (error) {
       console.error(error);
       return res

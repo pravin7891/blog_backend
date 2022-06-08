@@ -20,6 +20,7 @@ export class RbacService {
    */
   async checkAccess(permission = null, roles: any) {
     //Get all permission list by all roles of user
+    console.log('checkAccess: ');
     const perms = await this.fetchUserPermissions(roles);
 
     //get only names from permissions
@@ -50,6 +51,7 @@ export class RbacService {
    * @returns
    */
   async fetchUserPermissions(roles: number[]) {
+    if (roles.length == 0) return [];
     const rls = await this.roleService.getManyByNames(roles);
     const list = rls.map(({ permissions }) => permissions);
     const permissionList = _.flatten(list);

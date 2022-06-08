@@ -27,6 +27,7 @@ export const successWithPagination = (
   list,
   totalPages,
   currentPage,
+  perPage,
   message = `Operation is Successfull`,
 ) => {
   return {
@@ -35,6 +36,7 @@ export const successWithPagination = (
       list,
       totalPages,
       currentPage,
+      perPage,
     },
     message,
   };

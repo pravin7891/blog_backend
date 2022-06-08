@@ -29,7 +29,9 @@ export class UsersService {
   async findUser(email) {
     return await this.userRepository.findUser(email);
   }
-
+  async findOneByVerificationCode(code) {
+    return await this.userRepository.findOneByVerificationCode(code);
+  }
   async getProfile(email: any) {
     return await this.userRepository.getProfile(email);
   }
@@ -47,7 +49,8 @@ export class UsersService {
    * @returns
    */
   async getPaginatedList(filters: any) {
-    filters.offset = (filters.page - 1) * filters.perPage;
+    const offs = (filters.page - 1) * filters.perPage;
+    filters.offset = offs < 0 ? 0 : offs;
     return await this.userRepository.getPaginationResults(filters);
   }
 
@@ -75,5 +78,16 @@ export class UsersService {
       verification_code_expiry: dt.format(),
     });
     return vcode;
+  }
+
+  async verifyVerificationCode(token, update = false): Promise<any> {
+    if (!token) return { isValid: false, user: null };
+    const user = await this.userRepository.findOneByVerificationCode(token);
+    if (!user) return { isValid: false, user: null };
+
+    const expT = dayjs(user.verification_code_expiry).format();
+    //console.log('Is Valid: ', expT, dayjs().format(), );
+    const isValid = expT > dayjs().format();
+    return { isValid, user };
   }
 }
