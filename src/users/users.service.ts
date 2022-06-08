@@ -5,7 +5,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { NotificationsService } from 'src/notifications/notifications.service';
-
+import { generateRandom } from '../utils';
+import * as dayjs from 'dayjs';
 @Injectable()
 export class UsersService {
   constructor(
@@ -63,5 +64,16 @@ export class UsersService {
 
   async remove(id: number) {
     return this.userRepository.delete(id);
+  }
+
+  async createVerificationCode(id, length = 64): Promise<string> {
+    const vcode = generateRandom(length);
+    const dt = dayjs().add(24, 'h'); //add 24 hr of expiry time
+
+    await this.userRepository.update(id, {
+      verification_code: vcode,
+      verification_code_expiry: dt.format(),
+    });
+    return vcode;
   }
 }

@@ -28,6 +28,12 @@ export class User {
   @Column({ type: 'datetime', nullable: true })
   lastLoggedAt: Date;
 
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  verification_code: string;
+
+  @Column({ type: 'datetime', nullable: true })
+  verification_code_expiry: Date;
+
   @CreateDateColumn({ select: false })
   createdAt: Date;
 

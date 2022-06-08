@@ -13,6 +13,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import * as responses from '../utils/response.config';
 import { BasicAuthGuard } from './basic-auth.guard';
+import { SendResetPasswordLinkDto } from './dto/send-reset-password-link.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -55,6 +56,38 @@ export class AuthController {
         .status(HttpStatus.OK)
         .json(responses.successWithData(data, 'Login Successfull.'));
     } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
+
+  @Post('sendResetPasswordLink')
+  async sendResetPasswordLink(
+    @Body() sendResetPasswordLinkDto: SendResetPasswordLinkDto,
+    @Res() res: Response,
+  ) {
+    try {
+      const { email } = sendResetPasswordLinkDto;
+      const user = await this.authService.findUser(email);
+      if (!user) {
+        return res
+          .status(HttpStatus.UNPROCESSABLE_ENTITY)
+          .json(
+            responses.errorWithUnProcessable(
+              'Unable to process with provided data',
+            ),
+          );
+      }
+
+      //get link
+      await this.authService.sendVerificationCode(user);
+      return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithNoData('Link sent successfully.'));
+    } catch (error) {
+      console.error(error);
       return res
         .status(HttpStatus.INTERNAL_SERVER_ERROR)
         .json(responses.errorInternalServer());

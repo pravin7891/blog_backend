@@ -5,13 +5,15 @@ import { User } from 'src/users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginhistoriesService } from './loginhistories.service';
-
+import { NotificationsService } from 'src/notifications/notifications.service';
+import config from '../config';
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UsersService,
     private jwtService: JwtService,
     private loginhistoriesService: LoginhistoriesService,
+    private notificationService: NotificationsService,
   ) {}
 
   async findUser(email: string) {
@@ -86,5 +88,22 @@ export class AuthService {
       return getJWTToken(payload);
     } finally {
     }
+  }
+
+  async sendVerificationCode(user, length = 64) {
+    const vtokn = await this.userService.createVerificationCode(
+      user.id,
+      length,
+    );
+    //console.log('Config: ', config(), process.env.FE_URL);
+    const link = `${config().FE_URL}/auth/u/verify/${vtokn}`;
+    const templateData = { ...user, link: link };
+    this.notificationService.sendMail(
+      user.email,
+      'Reset Password Link',
+      'password-reset-link',
+      templateData,
+    );
+    return;
   }
 }

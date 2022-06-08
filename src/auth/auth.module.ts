@@ -10,6 +10,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
 import { LoginhistoriesService } from './loginhistories.service';
 import { JwtStrategy } from './jwt.strategy';
+import { NotificationsModule } from 'src/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { JwtStrategy } from './jwt.strategy';
     }),
     TypeOrmModule.forFeature([LoginhistoryRepository]),
     forwardRef(() => UsersModule),
+    NotificationsModule,
   ],
   controllers: [AuthController],
   providers: [
