@@ -18,7 +18,6 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as responses from '../utils/response.config';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RbacService } from 'src/rbac/rbac.service';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
 import { Permissions } from 'src/rbac/permissions.decorator';
 import { UpdatePasswordDto } from './dto/update-password.dto';
@@ -89,7 +88,14 @@ export class UsersController {
       const users = await this.usersService.getPaginatedList(query);
       return res
         .status(HttpStatus.OK)
-        .json(responses.successWithPagination(users, totalPages, query.page, query.perPage));
+        .json(
+          responses.successWithPagination(
+            users,
+            totalPages,
+            query.page,
+            query.perPage,
+          ),
+        );
     } catch (error) {
       console.error(error);
       return res

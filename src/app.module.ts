@@ -12,6 +12,10 @@ import { RolesModule } from './roles/roles.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import config from './config';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+import { CategoryModule } from './category/category.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -36,6 +40,10 @@ import config from './config';
     RolesModule,
     PermissionsModule,
     NotificationsModule,
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'public'),
+    }),
+    CategoryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

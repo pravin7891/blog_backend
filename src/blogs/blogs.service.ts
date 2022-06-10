@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Body, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BlogRepository } from './blogs.repository';
 import { CreateBlogDto } from './dto/create-blog.dto';
@@ -19,15 +19,15 @@ export class BlogsService {
     return await this.blogRepository.find();
   }
 
-  findOne(id: number) {
+  async findOne(id: number) {
     return this.blogRepository.findOne({ where: { id: id } });
   }
 
-  update(id: number, updateBlogDto: UpdateBlogDto) {
+  async update(id: number, updateBlogDto: UpdateBlogDto) {
     return this.blogRepository.update(id, updateBlogDto);
   }
 
-  remove(id: number) {
+  async remove(id: number) {
     return this.blogRepository.delete(id);
   }
 }

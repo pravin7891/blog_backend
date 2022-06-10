@@ -9,7 +9,7 @@ import {
   Res,
   HttpStatus,
 } from '@nestjs/common';
-import { response, Response } from 'express';
+import { Response } from 'express';
 import { PermissionsService } from 'src/permissions/permissions.service';
 import { UsersService } from 'src/users/users.service';
 
