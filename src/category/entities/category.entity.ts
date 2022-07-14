@@ -4,7 +4,9 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
+import { Subcategory } from 'src/subcategory/entities/subcategory.entity';
 
 @Entity('categories')
 export class Category {
@@ -22,4 +24,9 @@ export class Category {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => Subcategory, (subcategory) => subcategory.category, {
+    cascade: true,
+  })
+  subcategories: Subcategory[];
 }

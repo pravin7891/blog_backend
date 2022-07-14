@@ -45,9 +45,17 @@ export class ProductsController {
   ) {
     console.info('imginfo: ', req.file, req.fileValidationError);
     try {
+      if (req.fileValidationError) {
+        return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            responses.errorWithValidation([
+              'Only jpg, jpeg and svg images under 2MB are allowd',
+            ]),
+          );
+      }
       createProductDto.featured_image = req.file?.path;
       const created = await this.productsService.create(createProductDto);
-      console.log('created: ', created === false);
       if (created === false) {
         return res
           .status(HttpStatus.BAD_REQUEST)
