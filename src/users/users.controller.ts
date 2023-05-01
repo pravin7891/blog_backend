@@ -57,33 +57,22 @@ export class UsersController {
    * @returns
    */
   @Get()
-  @Permissions('manage:users')
+  @Permissions('getAll:users')
   async findAll(@Query() query, @Request() req, @Res() res: Response) {
     try {
-      // const isP = await this.rbacService.checkAccess(
-      //   'manage:users',
-      //   req.user.roles,
-      // );
-      // if (!isP) {
-      //   console.log('ACCESS DENIED');
-      //   return res
-      //     .status(HttpStatus.UNAUTHORIZED)
-      //     .json(responses.errorUnAuthorized());
-      // }
-
       if (!query.page) {
         query.page = 1; //default page number is 1, if not provided
       }
       if (!query.perPage) {
-        query.perPage = 2; //default per page is 10, if not provided
+        query.perPage = 15; //default per page is 15, if not provided
       }
-      console.log('called!: ');
+      //console.log('called!: ');
       const filteredCount = await this.usersService.getCount(query);
       const totalPages = Math.ceil(filteredCount / query.perPage);
       if (query.page > totalPages) {
         query.page = totalPages;
       }
-      console.log('filteredCount: ', filteredCount, totalPages);
+      //console.log('filteredCount: ', filteredCount, totalPages);
 
       const users = await this.usersService.getPaginatedList(query);
       return res
@@ -113,7 +102,7 @@ export class UsersController {
   @Get('profile')
   async profile(@Request() req, @Res() res: Response) {
     try {
-      console.log('get Profile');
+      //console.log('get Profile');
       const profile = await this.usersService.getProfile(req.user.userid); // params accept email or id
 
       return res.status(HttpStatus.OK).json(responses.successWithData(profile));
@@ -126,7 +115,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  @Permissions('manage:users')
+  @Permissions('get:user')
   async findOne(@Param('id') id: number, @Res() res: Response) {
     try {
       const user = await this.usersService.findOne(id);
@@ -145,7 +134,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Permissions('manage:users')
+  @Permissions('delete:users')
   async remove(@Param('id') id: number, @Res() res: Response) {
     try {
       await this.usersService.remove(id);
@@ -238,7 +227,7 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @Permissions('manage:users')
+  @Permissions('update:users')
   async update(
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,

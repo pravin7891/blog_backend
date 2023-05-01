@@ -21,6 +21,12 @@ export class RbacService {
   async checkAccess(permission = null, roles: any) {
     //Get all permission list by all roles of user
     console.log('checkAccess: ');
+    const roles_temp = roles.map(function (item) {
+      return item.toLowerCase();
+    });
+    if (roles_temp.includes('admin') || roles_temp.includes('root')) {
+      return true;
+    }
     const perms = await this.fetchUserPermissions(roles);
 
     //get only names from permissions
@@ -29,15 +35,21 @@ export class RbacService {
     return this.checkIfPermission(permission, pnames);
   }
 
+  /**
+   * check If Permission Granted
+   * @param per
+   * @param availablePermsList
+   * @returns
+   */
   async checkIfPermission(per, availablePermsList = []) {
     const permsList = availablePermsList.map((element) =>
       element.toLowerCase(),
     );
-
+    //console.log('permsList:', permsList);
     const match = permsList.includes(per);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [action, entity] = per.split(':');
-    console.log('Permission Check: ', action, entity);
+    //console.log('Permission Check: ', action, entity);
     if (match === true) return true;
 
     //Check if Manage Permission on entity

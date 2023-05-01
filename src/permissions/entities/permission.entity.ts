@@ -25,6 +25,6 @@ export class Permission {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @ManyToMany(() => Role)
+  @ManyToMany(() => Role, (role) => role.permissions)
   roles: Role[];
 }

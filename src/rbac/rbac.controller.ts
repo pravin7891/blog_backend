@@ -67,13 +67,22 @@ export class RbacController {
   @Post('assignpermissions')
   async assignPermissionsToRoles(@Body() body, @Res() res: Response) {
     try {
-      console.log('body', body);
+      //console.log('body', body);
+      if (!body.permissions) {
+        return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(
+            responses.errorWithValidation(
+              'Permissions are required and must be an array',
+            ),
+          );
+      }
       for (const rbacObj of body.permissions) {
         const role = await this.roleService.findRole(rbacObj.role, true);
         if (!role) {
           continue;
         }
-        console.log('role: ', role);
+        role.permissions = [];
         for (const perm of rbacObj.permissions) {
           const permission = await this.permissionService.findPermission(perm);
           if (!permission) {
@@ -81,7 +90,7 @@ export class RbacController {
           }
           role.permissions.push(permission);
         }
-        //console.log('role.permissions: ', role.permissions.length);
+        //console.log('role to save: ', role);
         await this.roleService.save(role);
       }
       return res.status(HttpStatus.OK).json(responses.successWithNoData());

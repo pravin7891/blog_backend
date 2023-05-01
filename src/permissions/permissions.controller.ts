@@ -6,10 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  Res,
+  HttpStatus,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { PermissionsService } from './permissions.service';
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
+import * as responses from '../utils/response.config';
 
 @Controller('permissions')
 export class PermissionsController {
@@ -21,8 +25,18 @@ export class PermissionsController {
   }
 
   @Get()
-  findAll() {
-    return this.permissionService.findAll();
+  async findAll(@Res() res: Response) {
+    try {
+      const result = await this.permissionService.findAll();
+      return res
+        .status(HttpStatus.CREATED)
+        .json(responses.successWithData(result));
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
   }
 
   @Get(':id')

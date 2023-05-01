@@ -10,7 +10,7 @@ export const successWithData = (
   message = `Operation is Successfull`,
 ) => {
   return {
-    status: HttpStatus.OK,
+    statusCode: HttpStatus.OK,
     data: data,
     message,
   };
@@ -18,7 +18,7 @@ export const successWithData = (
 
 export const successWithNoData = (message = `Operation is Successfull`) => {
   return {
-    status: HttpStatus.OK,
+    statusCode: HttpStatus.OK,
     message,
   };
 };
@@ -31,7 +31,7 @@ export const successWithPagination = (
   message = `Operation is Successfull`,
 ) => {
   return {
-    status: HttpStatus.OK,
+    statusCode: HttpStatus.OK,
     data: {
       list,
       totalPages,
@@ -44,7 +44,7 @@ export const successWithPagination = (
 
 export const errorWithValidation = (list) => {
   return {
-    status: HttpStatus.BAD_REQUEST,
+    statusCode: HttpStatus.BAD_REQUEST,
     message: list,
     error: `Bad Request`,
   };
@@ -52,14 +52,14 @@ export const errorWithValidation = (list) => {
 
 export const errorWithUnProcessable = (message) => {
   return {
-    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
     message,
   };
 };
 
 export const errorNotFound = (error = '') => {
   return {
-    status: HttpStatus.NOT_FOUND,
+    statusCode: HttpStatus.NOT_FOUND,
     error,
     message: `Not Found`,
   };
@@ -67,7 +67,7 @@ export const errorNotFound = (error = '') => {
 
 export const errorUnAuthorized = (error = '') => {
   return {
-    status: HttpStatus.UNAUTHORIZED,
+    statusCode: HttpStatus.UNAUTHORIZED,
     error,
     message: `Not Authorized`,
   };
@@ -75,7 +75,7 @@ export const errorUnAuthorized = (error = '') => {
 
 export const errorInternalServer = (error = '') => {
   return {
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
     error,
     message: `Insernal server error`,
   };
