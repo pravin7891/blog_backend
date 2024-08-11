@@ -22,7 +22,9 @@ export class BlogsService {
   async findOne(id: number) {
     return this.blogRepository.findOne({ where: { id: id } });
   }
-
+  async findOneBySlug(slug: string) {
+    return await this.blogRepository.findOne({ where: { slug } });
+  }
   async update(id: number, updateBlogDto: UpdateBlogDto) {
     return this.blogRepository.update(id, updateBlogDto);
   }

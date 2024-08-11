@@ -19,4 +19,10 @@ export class RolesRepository extends Repository<Role> {
     qb.where('role.name IN (:...names)', { names: names });
     return await qb.getMany();
   }
+  async findByIds(ids) {
+    const qb = this.createQueryBuilder('role');
+    qb.leftJoinAndSelect('role.permissions', 'permission');
+    qb.where('role.id IN (:...ids)', { ids: ids });
+    return await qb.getMany();
+  }
 }

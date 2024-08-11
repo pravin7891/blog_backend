@@ -78,13 +78,13 @@ export class RbacController {
           );
       }
       for (const rbacObj of body.permissions) {
-        const role = await this.roleService.findRole(rbacObj.role, true);
+        const role = await this.roleService.findOne(rbacObj.role); //findRole by name
         if (!role) {
           continue;
         }
         role.permissions = [];
         for (const perm of rbacObj.permissions) {
-          const permission = await this.permissionService.findPermission(perm);
+          const permission = await this.permissionService.findOne(perm);
           if (!permission) {
             continue;
           }

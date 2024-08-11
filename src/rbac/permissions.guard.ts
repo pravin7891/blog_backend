@@ -17,7 +17,7 @@ export class PermissionsGuard implements CanActivate {
     }
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    // console.log('From Permission Guard: ', request.user); working
+    console.log('From Permission Guard user: ', user);
     return await this.rbacService.checkAccess(permissions, user.roles); // matchRoles(roles, user.roles);
   }
 }

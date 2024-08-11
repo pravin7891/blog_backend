@@ -29,7 +29,7 @@ export class ProductsController {
     FileInterceptor('featured_image', {
       storage: diskStorage({
         destination: function (req, file, cb) {
-          cb(null, './public/upload/products');
+          cb(null, './public/uploads/products');
         },
         filename: function (req, file, cb) {
           cb(null, `${file.originalname}`);
@@ -43,7 +43,7 @@ export class ProductsController {
     @Req() req: any,
     @Res() res: Response,
   ) {
-    console.info('imginfo: ', req.file, req.fileValidationError);
+    console.info('imginfo: ', req.file);
     try {
       if (req.fileValidationError) {
         return res
@@ -54,7 +54,10 @@ export class ProductsController {
             ]),
           );
       }
-      createProductDto.featured_image = req.file?.path;
+      const filePath = req.file?.path
+      if(filePath){
+        createProductDto.featured_image = filePath;
+      }
       const created = await this.productsService.create(createProductDto);
       if (created === false) {
         return res
@@ -87,7 +90,7 @@ export class ProductsController {
       if (query.page > totalPages) {
         query.page = totalPages;
       }
-      //console.log('filteredCount: ', filteredCount, totalPages);
+      console.log('filteredCount: ', query, filteredCount, totalPages);
 
       const productList = await this.productsService.getPaginatedList(query);
       return res
@@ -95,9 +98,9 @@ export class ProductsController {
         .json(
           responses.successWithPagination(
             productList,
-            totalPages,
-            query.page,
-            query.perPage,
+            Number(totalPages),
+            Number(query.page),
+            Number(query.perPage),
           ),
         );
     } catch (error) {
@@ -115,12 +118,12 @@ export class ProductsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
+  async update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
     return this.productsService.update(+id, updateProductDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.productsService.remove(+id);
+  @Delete(':uuid')
+  async remove(@Param('uuid') uuid: string) {
+    return await this.productsService.removeByUUID(uuid);
   }
 }

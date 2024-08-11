@@ -54,4 +54,15 @@ export class ProductsRepository extends Repository<Product> {
     //console.log(qb.getSql());
     return await qb.getMany();
   }
+
+  /**
+   * Delete by UUID
+   */
+  async deleteByUUID(uuid : string){
+    const qb = this.createQueryBuilder('product').delete();
+      qb.where('uuid = :uuid', { uuid: uuid });
+     qb.execute();
+    //console.log(qb.getSql());
+    return;
+  }
 }

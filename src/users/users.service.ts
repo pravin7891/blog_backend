@@ -19,7 +19,6 @@ export class UsersService {
   }
 
   async create(createUserDto: CreateUserDto) {
-    console.log('createUserDto', createUserDto);
     return await this.userRepository.save(createUserDto);
   }
 
@@ -62,7 +61,10 @@ export class UsersService {
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
-    return this.userRepository.update(id, updateUserDto);
+    const user = await this.findOne(id);
+    const updateObj = { ...user, ...updateUserDto};
+
+    return await this.userRepository.save(updateObj);
   }
 
   async remove(id: number) {

@@ -31,7 +31,7 @@ export class RbacService {
 
     //get only names from permissions
     const pnames = perms.map(({ name }) => name);
-    console.log('checkAccess permissionList: ', pnames);
+    //console.log('checkAccess permissionList: ',permission, pnames);
     return this.checkIfPermission(permission, pnames);
   }
 
@@ -45,16 +45,14 @@ export class RbacService {
     const permsList = availablePermsList.map((element) =>
       element.toLowerCase(),
     );
-    //console.log('permsList:', permsList);
-    const match = permsList.includes(per);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [action, entity] = per.split(':');
-    //console.log('Permission Check: ', action, entity);
-    if (match === true) return true;
 
-    //Check if Manage Permission on entity
     const matchAll = permsList.includes(`manage:${entity}`);
-    return matchAll; // return true if found, else return false
+    if (matchAll === true) return true;
+
+    const match = permsList.includes(per);
+    console.log('Permission Check: ', action, entity, match, per, permsList, matchAll);
+    return match; // return true if found, else return false
   }
 
   /**
@@ -63,6 +61,7 @@ export class RbacService {
    * @returns
    */
   async fetchUserPermissions(roles: number[]) {
+    console.log('rbac roles:', roles);
     if (roles.length == 0) return [];
     const rls = await this.roleService.getManyByNames(roles);
     const list = rls.map(({ permissions }) => permissions);

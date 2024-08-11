@@ -11,6 +11,7 @@ import {
   UploadedFile,
   Req,
   Res,
+  HttpStatus,
 } from '@nestjs/common';
 import { Express, Request, Response } from 'express';
 import { diskStorage } from 'multer';
@@ -20,6 +21,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
+import * as responses from '../utils/response.config';
 
 @Controller('blogs')
 export class BlogsController {
@@ -38,11 +40,23 @@ export class BlogsController {
       }),
     }),
   )
-  create(@Body() createBlogDto: CreateBlogDto, @Req() req: Request) {
+  async create(@Body() createBlogDto: CreateBlogDto, @Req() req: Request, @Res() res: Response) {
     //console.log(createBlogDto, req.file);
-    const path = req.file.path;
-    console.log(path);
-    return ''; //this.blogsService.create(createBlogDto);
+    const {title, blog_slug } = createBlogDto;
+    const blog = await this.blogsService.findOneBySlug(blog_slug);
+    if(blog){
+      return res
+          .status(HttpStatus.BAD_REQUEST)
+          .json(responses.errorWithValidation('Blog Slug is already taken'));
+    }
+    const filePath = req.file?.path
+      if(filePath){
+        createBlogDto.featured_image = filePath;
+      }
+      await this.blogsService.create(createBlogDto);      
+      return res
+        .status(HttpStatus.CREATED)
+        .json(responses.successWithData(createBlogDto));
   }
 
   @Get('getimage/:imgId')

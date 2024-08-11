@@ -6,7 +6,7 @@ export class CreateBlogDto {
 
   @IsNotEmpty()
   blog_slug: string;
-
+  featured_image?: string;
   description?: string;
 
   blog_content?: string;

@@ -16,6 +16,7 @@ import { AuthModule } from 'src/auth/auth.module';
 import { RbacModule } from 'src/rbac/rbac.module';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
 import { NotificationsModule } from 'src/notifications/notifications.module';
+import { RolesModule } from 'src/roles/roles.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { NotificationsModule } from 'src/notifications/notifications.module';
     forwardRef(() => AuthModule),
     forwardRef(() => RbacModule),
     NotificationsModule,
+    RolesModule,
   ],
   controllers: [UsersController],
   providers: [UsersService, UserSubscriber],

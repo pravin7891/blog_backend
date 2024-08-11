@@ -44,9 +44,11 @@ export class User {
     Object.assign(this, partial);
   }
 
-  @ManyToMany(() => Role, (role) => role.users, {
-    cascade: true,
+  //, (role) => role.users, { cascade: true,}
+  @ManyToMany(() => Role)
+  @JoinTable({
+        joinColumn: { name: 'usersId', referencedColumnName: 'id'},
+        inverseJoinColumn: { name: 'rolesId', referencedColumnName: 'id'}
   })
-  @JoinTable()
   roles: Role[];
 }

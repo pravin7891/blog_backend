@@ -56,12 +56,15 @@ export class ProductsService {
     return await this.productRepository.delete(id);
   }
 
+  async removeByUUID(uuid: string) {
+    return await this.productRepository.deleteByUUID(uuid);
+  }
   /**
    * get count for applied filters
    * @param filters
    * @returns
    */
-  async getCount(filters) {
+  async getCount(filters: any) {
     return await this.productRepository.getPaginatedCount(filters);
   }
 

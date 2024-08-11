@@ -24,10 +24,10 @@ export const successWithNoData = (message = `Operation is Successfull`) => {
 };
 
 export const successWithPagination = (
-  list,
-  totalPages,
-  currentPage,
-  perPage,
+  list: Array<any>,
+  totalPages: number,
+  currentPage: number,
+  perPage: number,
   message = `Operation is Successfull`,
 ) => {
   return {
@@ -42,11 +42,11 @@ export const successWithPagination = (
   };
 };
 
-export const errorWithValidation = (list) => {
+export const errorWithValidation = (list, msg=`Bad Request`) => {
   return {
     statusCode: HttpStatus.BAD_REQUEST,
-    message: list,
-    error: `Bad Request`,
+    messages: list,
+    error: msg,
   };
 };
 

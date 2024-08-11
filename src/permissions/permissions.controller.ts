@@ -28,8 +28,9 @@ export class PermissionsController {
   async findAll(@Res() res: Response) {
     try {
       const result = await this.permissionService.findAll();
+      console.log("RES:", result);
       return res
-        .status(HttpStatus.CREATED)
+        .status(HttpStatus.OK)
         .json(responses.successWithData(result));
     } catch (error) {
       console.error(error);

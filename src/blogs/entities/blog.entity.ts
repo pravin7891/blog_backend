@@ -23,7 +23,7 @@ export class Blog {
   @Column({ type: 'varchar', length: 255 })
   blog_content: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 500 })
   featured_image: string;
 
   @Column({ default: false })

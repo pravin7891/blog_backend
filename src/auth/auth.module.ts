@@ -11,6 +11,7 @@ import { jwtConstants } from './constants';
 import { LoginhistoriesService } from './loginhistories.service';
 import { JwtStrategy } from './jwt.strategy';
 import { NotificationsModule } from 'src/notifications/notifications.module';
+import { RolesModule } from 'src/roles/roles.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { NotificationsModule } from 'src/notifications/notifications.module';
     TypeOrmModule.forFeature([LoginhistoryRepository]),
     forwardRef(() => UsersModule),
     NotificationsModule,
+    RolesModule,
   ],
   controllers: [AuthController],
   providers: [

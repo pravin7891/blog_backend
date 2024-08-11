@@ -9,10 +9,14 @@ import { NotificationsService } from 'src/notifications/notifications.service';
 import config from '../config';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { RolesService } from 'src/roles/roles.service';
+import * as _ from 'lodash';
+
 @Injectable()
 export class AuthService {
   constructor(
     private userService: UsersService,
+    private roleService: RolesService,
     private jwtService: JwtService,
     private loginhistoriesService: LoginhistoriesService,
     private notificationService: NotificationsService,
@@ -21,7 +25,9 @@ export class AuthService {
   async findUser(email: string) {
     return await this.userService.findUser(email);
   }
-
+  async registerUser(user: any) {
+    return await this.userService.save(user);
+  }
   validateUser(username: string, password: string): any {
     // const user = await this.userService.findUser(email);
     // const resp = await this.comparePassword(pass, user.password);
@@ -86,8 +92,12 @@ export class AuthService {
         email: user.email,
         loginHistory: loginHistory.id,
         roles: user.roles.map(({ name }) => name),
+        realme_management: {}
       };
       await this.userService.update(user.id, { lastLoggedAt: new Date() });
+      const rolesIds = user.roles.map(({ id }) => id)
+      const permissions = await this.fetchUserPermissions(rolesIds);
+      payload.realme_management = { roles : [...permissions]}
       return getJWTToken(payload);
     } finally {
     }
@@ -129,5 +139,25 @@ export class AuthService {
       verification_code_expiry: null,
     });
     return true;
+  }
+
+   /**
+   * Fetch Permissions for all roles assigned to user
+   * @param roles
+   * @returns
+   */
+   async fetchUserPermissions(roles: number[]) {
+    if (roles.length == 0) return [];
+    const rls = await this.roleService.getMany(roles);
+    const list = rls.map(({ permissions }) => permissions);
+    console.log('rbac roles:', roles, rls, list);
+
+    const permissionList = _.flatten(list);
+    const permissionLis1t = permissionList.map(({ name }) => name);
+    if (permissionLis1t) {
+      return [...permissionLis1t];
+    } else {
+      return [];
+    }
   }
 }

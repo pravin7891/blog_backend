@@ -24,12 +24,14 @@ import { UpdatePasswordDto } from './dto/update-password.dto';
 import { comparePassword } from 'src/utils';
 import { UpdateUserProfileDto } from './dto/update-profile.dto';
 import { NotificationsService } from 'src/notifications/notifications.service';
+import { RolesService } from 'src/roles/roles.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private notificationService: NotificationsService,
+    private rolesService: RolesService,
   ) {}
 
   @Post()
@@ -57,7 +59,7 @@ export class UsersController {
    * @returns
    */
   @Get()
-  @Permissions('getAll:users')
+  @Permissions('getAll:users'.toLowerCase())
   async findAll(@Query() query, @Request() req, @Res() res: Response) {
     try {
       if (!query.page) {
@@ -226,13 +228,35 @@ export class UsersController {
     }
   }
 
-  @Patch(':id')
+  @Post(':id')
   @Permissions('update:users')
   async update(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Body() updateUserDto: UpdateUserDto,
     @Res() res: Response,
   ) {
-    return this.usersService.update(+id, updateUserDto);
+    try {
+    const roles = updateUserDto.roles;
+    updateUserDto.roles = undefined;
+    const newRoles = []
+    for (const role of roles) {
+      const ro = await this.rolesService.findOne(role.id);
+       if(ro){
+        newRoles.push(ro);
+       }
+    }   
+
+    updateUserDto.roles = [...newRoles]
+    await this.usersService.update(id, updateUserDto);
+    return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithNoData('User updated successfully'));
+
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
   }
 }

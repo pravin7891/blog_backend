@@ -12,6 +12,7 @@ import {
 import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { RegisterUserDto } from './dto/register.dto';
 import * as responses from '../utils/response.config';
 import { BasicAuthGuard } from './basic-auth.guard';
 import { SendResetPasswordLinkDto } from './dto/send-reset-password-link.dto';
@@ -53,7 +54,6 @@ export class AuthController {
 
       //continue if user/password comnination verified
       data.access_token = await this.authService.loginUser(loginDto, user);
-
       return res
         .status(HttpStatus.OK)
         .json(responses.successWithData(data, 'Login Successfull.'));
@@ -65,6 +65,23 @@ export class AuthController {
     }
   }
 
+  @UseGuards(BasicAuthGuard)
+  @Post('register')
+  async register(@Body() loginDto: RegisterUserDto, @Res() res: Response) {
+    try {
+      const data: any = {};
+      const user = await this.authService.registerUser(loginDto);
+      await this.authService.sendVerificationCode(user);
+      return res
+        .status(HttpStatus.OK)
+        .json(responses.successWithData(data, 'Registered Successfull.'));
+    } catch (error) {
+      console.error(error);
+      return res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(responses.errorInternalServer());
+    }
+  }
   @Post('sendResetPasswordLink')
   async sendResetPasswordLink(
     @Body() sendResetPasswordLinkDto: SendResetPasswordLinkDto,
