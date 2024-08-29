@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+// import { InjectRepository } from '@nestjs/typeorm';
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
 import { PermissionsRepository } from './permissions.repository';
@@ -7,7 +7,7 @@ import { PermissionsRepository } from './permissions.repository';
 @Injectable()
 export class PermissionsService {
   constructor(
-    @InjectRepository(PermissionsRepository)
+    // @InjectRepository(PermissionsRepository)
     private permissionRepository: PermissionsRepository,
   ) {}
   async create(createPermissionDto: CreatePermissionDto) {
@@ -22,7 +22,7 @@ export class PermissionsService {
   }
 
   async findOne(id: number) {
-    return await this.permissionRepository.findOne(id);
+    return await this.permissionRepository.findOneBy({id});
   }
 
   async update(id: number, updatePermissionDto: UpdatePermissionDto) {

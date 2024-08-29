@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+// import { InjectRepository } from '@nestjs/typeorm';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductsRepository } from './products.repository';
@@ -7,7 +7,7 @@ import { getPath } from 'src/utils';
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectRepository(ProductsRepository)
+    // @InjectRepository(ProductsRepository)
     private productRepository: ProductsRepository,
   ) {}
 
@@ -26,7 +26,7 @@ export class ProductsService {
   }
 
   async findOne(id: string) {
-    return await this.productRepository.findOne(id);
+    return await this.productRepository.findOneBy({uuid: id});
   }
 
   async findOneByUUID(uuid: string) {

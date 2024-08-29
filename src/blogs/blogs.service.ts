@@ -1,5 +1,5 @@
 import { Body, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+// import { InjectRepository } from '@nestjs/typeorm';
 import { BlogRepository } from './blogs.repository';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
@@ -7,7 +7,7 @@ import { UpdateBlogDto } from './dto/update-blog.dto';
 @Injectable()
 export class BlogsService {
   constructor(
-    @InjectRepository(BlogRepository)
+    // @InjectRepository(BlogRepository)
     private blogRepository: BlogRepository,
   ) {}
 
@@ -23,7 +23,7 @@ export class BlogsService {
     return this.blogRepository.findOne({ where: { id: id } });
   }
   async findOneBySlug(slug: string) {
-    return await this.blogRepository.findOne({ where: { slug } });
+    return await this.blogRepository.findOneBy({blog_slug: slug});
   }
   async update(id: number, updateBlogDto: UpdateBlogDto) {
     return this.blogRepository.update(id, updateBlogDto);

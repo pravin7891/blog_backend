@@ -16,9 +16,11 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { CategoryModule } from './category/category.module';
 import { SubcategoryModule } from './subcategory/subcategory.module';
+import { EventsModule } from './ws/events.module';
 
 @Module({
   imports: [
+    EventsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [config],

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+// import { InjectRepository } from '@nestjs/typeorm';
 import { CategoryRepository } from './categories.repository';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
@@ -7,7 +7,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 @Injectable()
 export class CategoryService {
   constructor(
-    @InjectRepository(CategoryRepository)
+    // @InjectRepository(CategoryRepository)
     private categoryRepository: CategoryRepository,
   ) {}
 
@@ -20,7 +20,7 @@ export class CategoryService {
   }
 
   async findOne(id: number) {
-    return await this.categoryRepository.findOne(id);
+    return await this.categoryRepository.findOneBy({id});
   }
 
   async update(id: number, updateCategoryDto: UpdateCategoryDto) {

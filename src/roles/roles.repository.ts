@@ -1,7 +1,16 @@
-import { EntityRepository, Repository } from 'typeorm';
+import { EntityRepository, FindOneOptions, Repository } from 'typeorm';
 import { Role } from './entities/role.entity';
-@EntityRepository(Role)
+import { Injectable } from '@nestjs/common';
+import { InjectRepository  } from '@nestjs/typeorm';
+
+@Injectable()
 export class RolesRepository extends Repository<Role> {
+  constructor(
+    @InjectRepository(Role)
+    private roleRepository: Repository<Role>
+) {
+    super(roleRepository.target, roleRepository.manager, roleRepository.queryRunner);
+}
   async findOneByName(name: string, permission: boolean) {
     const opt: any = { where: {}, relations: [] };
     if (name) {

@@ -3,11 +3,14 @@ import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { ValidationError } from 'class-validator';
 import { errorWithValidation } from './utils/response.config';
+import { WsAdapter } from '@nestjs/platform-ws';
 // import { PermissionsGuard } from './rbac/permissions.guard';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
   // app.useGlobalGuards(new PermissionsGuard());
+  app.useWebSocketAdapter(new WsAdapter(app));
+
   app.useGlobalPipes(
     new ValidationPipe({
       exceptionFactory: (errors) => {
@@ -25,7 +28,11 @@ async function bootstrap() {
     }),
   );
   app.setGlobalPrefix('api/v1');
+
   //console.log(process.env.PORT, process.env.DB_NAME);
-  await app.listen(process.env.PORT || 4000);
+  // const app = await NestFactory.create(AppModule);
+  // app.useWebSocketAdapter(new WsAdapter(app));
+  await app.listen(4000);
+  console.log(`Application is running on: ${await app.getUrl()}`);
 }
 bootstrap();

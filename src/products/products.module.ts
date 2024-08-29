@@ -6,16 +6,18 @@ import { NotificationsModule } from 'src/notifications/notifications.module';
 import { ProductsRepository } from './products.repository';
 import { MulterModule } from '@nestjs/platform-express';
 import { ProductSubscriber } from './products.subscriber';
+import { Product } from './entities/product.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ProductsRepository]),
+    TypeOrmModule.forFeature([Product]),
     NotificationsModule,
     MulterModule.register({
       dest: './upload',
     }),
   ],
   controllers: [ProductsController],
-  providers: [ProductsService, ProductSubscriber],
+  providers: [ProductsService, ProductSubscriber, ProductsRepository],
+  exports: [ProductsRepository]
 })
 export class ProductsModule {}

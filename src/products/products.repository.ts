@@ -1,7 +1,14 @@
 import { EntityRepository, Repository } from 'typeorm';
+import { InjectRepository  } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity';
 @EntityRepository(Product)
 export class ProductsRepository extends Repository<Product> {
+  constructor(
+    @InjectRepository(Product)
+    private productRepository: Repository<Product>
+) {
+    super(productRepository.target, productRepository.manager, productRepository.queryRunner);
+}
   /**
    * get product by email with Hidden columsn also
    * @param email string

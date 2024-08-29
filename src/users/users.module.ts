@@ -17,18 +17,19 @@ import { RbacModule } from 'src/rbac/rbac.module';
 import { PermissionsGuard } from 'src/rbac/permissions.guard';
 import { NotificationsModule } from 'src/notifications/notifications.module';
 import { RolesModule } from 'src/roles/roles.module';
+import { User } from './entities/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([UserRepository]),
+    TypeOrmModule.forFeature([User]),
     forwardRef(() => AuthModule),
     forwardRef(() => RbacModule),
     NotificationsModule,
     RolesModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService, UserSubscriber],
-  exports: [UsersService],
+  providers: [UsersService, UserSubscriber, UserRepository],
+  exports: [UsersService, UserRepository],
 })
 export class UsersModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

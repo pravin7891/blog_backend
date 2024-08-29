@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+// import { InjectRepository } from '@nestjs/typeorm';
 import { LoginhistoryDto } from './dto/loginhistory.dto';
 import { LoginhistoryRepository } from './loginhistories.repository';
 
 @Injectable()
 export class LoginhistoriesService {
   constructor(
-    @InjectRepository(LoginhistoryRepository)
+    // @InjectRepository(LoginhistoryRepository)
     private loginhistoriesRepository: LoginhistoryRepository,
   ) {}
 
@@ -15,7 +15,7 @@ export class LoginhistoriesService {
   }
 
   async find(id: number) {
-    return await this.loginhistoriesRepository.findOne(id);
+    return await this.loginhistoriesRepository.findOneBy({id});
   }
 
   /**

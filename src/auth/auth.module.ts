@@ -12,6 +12,7 @@ import { LoginhistoriesService } from './loginhistories.service';
 import { JwtStrategy } from './jwt.strategy';
 import { NotificationsModule } from 'src/notifications/notifications.module';
 import { RolesModule } from 'src/roles/roles.module';
+import { Loginhistory } from './entities/loginhistories.entity';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { RolesModule } from 'src/roles/roles.module';
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '3600s' },
     }),
-    TypeOrmModule.forFeature([LoginhistoryRepository]),
+    TypeOrmModule.forFeature([Loginhistory]),
     forwardRef(() => UsersModule),
     NotificationsModule,
     RolesModule,
@@ -31,7 +32,8 @@ import { RolesModule } from 'src/roles/roles.module';
     BasicAuthStrategy,
     JwtStrategy,
     LoginhistoriesService,
+    LoginhistoryRepository,
   ],
-  exports: [AuthService],
+  exports: [AuthService, LoginhistoryRepository],
 })
 export class AuthModule {}
